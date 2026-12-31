@@ -1,0 +1,126 @@
+---
+import Pair from './Pair.astro';
+import Companion from './Companion.astro';
+
+const tools = [
+  {id:'voice', title:'语音防丢黑匣子', en:'Voice Rescue', short:'找回刚说过的话', s:'Recover a lost dictation', text:'说完话，输入框却空了？如果之前存下了这段话，按 ⌥ V 就能复制，按 ⌥ B 可查看历史。', t:'If a dictation disappears, use ⌥ V to copy the latest saved entry or ⌥ B to view history. Only captured entries can be recovered.'},
+  {id:'split', title:'AI 三窗分屏', en:'AI Split', short:'把三个窗口排整齐', s:'Tile three windows', text:'让 Gemini、ChatGPT 和 Antigravity 并排显示。桌面工具通过命令行运行，这里可以试着平铺和换序。', t:'The ai-split command arranges up to three AI windows side by side. Tile the sample windows, then change their order.'},
+  {id:'files', title:'聊天文件快搜', en:'File Finder', short:'查找微信和 QQ 附件', s:'Find files across two chats', text:'记得文件名，忘了从哪收到？在同一个入口查两边已保存的文件。这里可以搜索下方的示例附件。', t:'Search saved WeChat and QQ files together. Try a filename or file type from the examples below.'},
+  {id:'focus', title:'AI 专注', en:'Focus Mode', short:'收起打断工作的窗口', s:'Put distractions away', text:'桌面工具能按设定收起分心窗口，切回工作应用。选一段专注时间，试试切到娱乐窗口会发生什么。', t:'The desktop tool can hide distracting windows and return to a work app. Pick a session length, then try opening a distraction.'},
+  {id:'snap', title:'AI 秒拍热键', en:'Quick Capture', short:'用快捷键拍照和录像', s:'Take a photo or clip', text:'桌面版用 ⌃ ⌥ Z 拍照，⌃ ⌥ X 开始或停止录像。这里用一张山林插画模拟取景和回看。', t:'On the Mac, ⌃ ⌥ Z takes a photo and ⌃ ⌥ X starts or stops a recording. The demo captures a sample illustration.'},
+  {id:'lightload', title:'轻负荷', en:'LightLoad', short:'观察持续的电脑负载', s:'Track sustained CPU load', text:'轻负荷每 10 秒检查一次。拖动时间轴，比较短暂冲高和持续繁忙。提醒由 1.2 版的真实规则计算，数据为模拟值。', t:'LightLoad samples every 10 seconds. Scrub three sets of test data evaluated by the actual version 1.2 rules.'},
+];
+const files = [
+  ['PDF', '课程提纲','Course outline','WeChat','微信'],
+  ['DOCX','课程笔记','Course notes','QQ','QQ'],
+  ['XLSX','活动预算','Event budget','WeChat','微信'],
+  ['PDF','活动海报','Event poster','QQ','QQ']
+];
+---
+<section class="projects wrap" id="projects">
+  <header class="section-heading">
+    <h2><Pair zh="独立作品" en="More Mac tools"/></h2>
+    <p><Pair zh="点开体验网页演示" en="Choose a tool to try its demo"/></p>
+  </header>
+  <div class="shelf">
+    {tools.map((app,i)=>
+      <button type="button" class="tile" data-open={app.id} aria-haspopup="dialog" aria-controls="studio" style={'--col:'+((i%3)*50)+'%;--row:'+(i>2?100:0)+'%'}>
+        <span class="art" aria-hidden="true"><span class="object"></span></span>
+        <strong><Pair zh={app.title} en={app.en}/></strong>
+        <span class="caption"><Pair zh={app.short} en={app.s}/></span>
+      </button>
+    )}
+  </div>
+</section>
+<dialog id="studio" aria-labelledby="work-title">
+  <div class="studio-shell">
+    <div class="studio-toolbar">
+      <span><Pair zh="独立作品 · 模拟体验" en="Independent tool · Demo"/></span>
+      <button type="button" class="dismiss" aria-label="关闭演示" data-en="Close demo" autofocus>×</button>
+    </div>
+    <div class="app-header">
+      <span class="demo-object object" aria-hidden="true"></span>
+      <h2 id="work-title"></h2>
+    </div>
+    <p id="work-intro"></p>
+    <div class="demos">
+      <div data-work="voice" hidden>
+        <div class="voice-paper">
+          <div class="paper-head"><Pair zh="语音输入" en="Dictation"/><span class="wave" aria-hidden="true">{[7,15,21,12,24,16,8,15,23,12,19,9].map(h=><i style={'height:'+h+'px'}></i>)}</span></div>
+          <div class="voice-line" aria-live="polite">
+            <p id="voice-empty"><Pair zh="输入框里一片空白…" en="The text field is empty…"/></p>
+            <p id="voice-present" hidden><Pair zh="周六下午，记得把排练用的谱架带到教室。" en="Remember to bring the music stand to rehearsal on Saturday afternoon."/></p>
+          </div>
+        </div>
+        <button type="button" class="action" id="rescue"></button>
+        <p class="fine"><Pair zh="只演示已留底的例句，不读取麦克风或剪贴板。" en="This example uses a saved sample. The mic and clipboard stay untouched."/></p>
+      </div>
+      <div data-work="split" hidden>
+        <div class="window-stage" aria-live="polite">
+          {['Gemini','ChatGPT','Antigravity'].map((name,i)=><div class="mini-window" style={'--n:'+i}><i></i><b>{name}</b><span></span><span></span><span></span></div>)}
+        </div>
+        <p role="status" id="window-status"></p>
+        <div class="buttons">
+          <button type="button" class="action" id="tile-windows"></button>
+          <button type="button" class="sub-action" id="reorder"><Pair zh="换个顺序" en="Change order"/></button>
+        </div>
+        <p class="fine"><Pair zh="仅调整演示区里的三个窗口。" en="Only the three sample windows move."/></p>
+      </div>
+      <div data-work="files" hidden>
+        <label class="file-label" for="query"><Pair zh="在示例文件中搜索" en="Search sample files"/></label>
+        <input type="text" inputmode="search" id="query" maxlength="90" autocomplete="off" spellcheck="false" placeholder="试试“课程”或 PDF" data-en="Try “Course” or PDF" />
+        <div class="file-filter" role="group" aria-label="筛选来源" data-en="Filter by source">
+          <button type="button" data-origin="all" aria-pressed="true"><Pair zh="全部" en="All"/></button>
+          <button type="button" data-origin="WeChat" aria-pressed="false"><Pair zh="微信" en="WeChat"/></button>
+          <button type="button" data-origin="QQ" aria-pressed="false">QQ</button>
+        </div>
+        <div class="file-results" aria-live="polite">
+          {files.map(([type,name,en,origin,zh])=><div class="file-row" data-source={origin}>
+            <small>{type}</small><b><Pair zh={name} en={en}/></b><span><Pair zh={zh} en={origin}/></span>
+          </div>)}
+          <p id="no-files" hidden><Pair zh="没有匹配的示例文件。换个词，或选择全部来源。" en="No sample files found. Try a different term or choose All."/></p>
+        </div>
+        <p class="fine"><Pair zh="这里只搜索四份虚构附件。桌面工具通过命令行运行。" en="The desktop tool runs in a terminal. This demo only searches four fictional files."/></p>
+      </div>
+      <div data-work="focus" hidden>
+        <div class="focus-stage">
+          <span class="focus-label"><Pair zh="专注时长" en="Focus duration"/></span>
+          <strong id="minutes">25:00</strong>
+          <div class="focus-choices" role="group" aria-label="分钟" data-en="Minutes">
+            {[25,50,90].map(n=><button type="button" data-minutes={n} aria-pressed={String(n===25)}>{n} <Pair zh="分钟" en="min"/></button>)}
+          </div>
+          <div class="focus-desk" aria-hidden="true">
+            <div class="work-window">
+              <b><Pair zh="写作助手" en="Writing assistant"/></b>
+              <i></i><i></i><i></i>
+            </div>
+            <div class="fun-window">
+              <b><Pair zh="娱乐应用" en="Video app"/></b>
+              <i></i>
+            </div>
+          </div>
+          <p id="focus-outcome" aria-live="polite"></p>
+        </div>
+        <button type="button" id="distraction" class="action"><Pair zh="模拟切到娱乐应用" en="Try opening a distraction"/></button>
+        <p class="fine"><Pair zh="这是窗口切换示意，不会启动真实专注或锁机。" en="This simulates a switch without starting a session or locking your device."/></p>
+      </div>
+      <div data-work="snap" hidden>
+        <div class="viewfinder">
+          <div class="scene" aria-hidden="true"></div>
+          <span id="shot-state" role="status"></span>
+          <div id="shot-preview" hidden><div class="scene"></div></div>
+        </div>
+        <div class="buttons">
+          <button class="action" type="button" id="take-photo"><Pair zh="模拟拍照" en="Take sample photo"/></button>
+          <button class="sub-action" type="button" id="take-video"></button>
+          <button class="sub-action" type="button" id="look-back" hidden></button>
+        </div>
+        <p class="fine"><Pair zh="只演示按钮和回看效果，不访问摄像头或保存文件。" en="A preview of the controls. No camera access or saved media."/></p>
+      </div>
+      <div data-work="lightload" hidden><Companion/></div>
+    </div>
+    <div hidden>
+      {tools.map(app=><div id={'intro-'+app.id}><Pair zh={app.text} en={app.t}/></div>)}
+    </div>
+  </div>
+</dialog>

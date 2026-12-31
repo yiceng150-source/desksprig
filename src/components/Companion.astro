@@ -1,0 +1,24 @@
+---
+import Pair from './Pair.astro';
+import readings from '../readings.json';
+
+const samples = [
+  ['burst','短暂冲高','Brief spike'],
+  ['load','持续繁忙','Sustained load'],
+  ['intense','接近满载','Near capacity'],
+];
+---
+  <div class="replay" data-readings={JSON.stringify(readings)}>
+    <div class="series" role="group" aria-label="负载示例" data-en="CPU examples">
+      {samples.map(([key,zh,en])=><button type="button" data-series={key}><Pair zh={zh} en={en}/></button>)}
+    </div>
+    <div class="chart-head">
+      <div>CPU <b id="usage"></b></div><strong id="phase"></strong>
+    </div>
+    <div id="bars" aria-hidden="true">{readings.burst.map(()=><div></div>)}</div>
+    <label for="position" class="screenreader"><Pair zh="模拟经过时间" en="Simulated elapsed time"/></label>
+    <input id="position" type="range" min="0" max={readings.burst.length-1} value="3" step="1" aria-describedby="explanation"/>
+    <div class="chart-foot"><span>0:00</span><output for="position" id="elapsed"></output><span>2:00</span></div>
+    <p id="explanation" aria-live="polite"></p>
+  </div>
+

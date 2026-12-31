@@ -1,0 +1,55 @@
+---
+import Pair from './Pair.astro';
+const { screenshot } = Astro.props;
+const tools = [
+  ['卡顿体检','Mac health','检查发热、内存压力和占用较高的应用。','Check heat, memory pressure and the apps using the most resources.'],
+  ['网络＋AI 双查','Web and AI','依次打开网络快诊和 AI 线路守护，分别看两边的检查结果。','Launch the network and AI tools in sequence to compare their results.'],
+  ['AI 线路守护','AI connection','只想查 AI 时，可单独检查它使用的连接。','Check the route used by AI services independently of a general speed test.'],
+  ['一键关访达','Finder','关闭所有访达窗口。','Close all Finder windows.'],
+  ['一键关微信窗','WeChat','收起多余的微信窗口，保留能识别的通话窗口。','Tidy up extra WeChat windows while keeping recognized calls open.'],
+  ['一键关 QQ 窗','QQ','收起多余的 QQ 窗口，保留能识别的通话窗口。','Tidy up extra QQ windows while keeping recognized calls open.'],
+  ['课堂双语录音','Class recording','录下中英文课堂，实时查看字幕。课后在导出的网页里点一句文字，就能跳回那段录音。','Record a class with live Chinese and English captions. Select a line in the exported transcript to replay that part.'],
+  ['机考一键全停','Exam mode','确认后暂停本机复盘工具的录屏、摄像头抓拍和后台复盘，考后手动恢复。','Pause screen capture, camera snapshots and the local review service after confirmation. Resume manually after the exam.'],
+  ['随手记一句','Quick note','把临时想法存进当天的复盘记录。','Save a thought to the current day’s review.']
+];
+---
+<section id="tools" class="wrap tools">
+  <div class="tour">
+    <h2><Pair zh="一个面板，九个入口" en="Nine tools in one panel"/></h2>
+    <p><Pair zh="这是电脑百宝箱 2.3 的真实界面。点一下图里的工具，就能查看用途。" en="See the actual DeskSprig 2.3 panel. Select a shortcut in the screenshot to explore its function."/></p>
+    <div class="groups" role="group" aria-label="按用途查看" data-en="Explore by task">
+      {[[0,'查卡顿','Troubleshoot'],[3,'整理窗口','Windows'],[6,'其他工具','More']].map(([index, zh, en]) =>
+        <button type="button" data-start={index}><Pair zh={zh} en={en}/></button>)}
+    </div>
+    <div class="tool-choices">
+      {tools.map(([zh,en],index) =>
+        <button type="button" data-tool={index} aria-controls="tool-result" hidden={index>2}>
+          <Pair zh={zh} en={en}/>
+        </button>
+      )}
+    </div>
+    <div id="tool-result" aria-live="polite" aria-atomic="true">
+      {tools.map(([zh,en,body,translation],i)=>
+        <article hidden={i!==0}><h3><Pair zh={zh} en={en}/></h3><p><Pair zh={body} en={translation}/></p></article>)}
+    </div>
+  </div>
+  <figure>
+    <div class="hotspots">
+      <img class="app-screen" src={screenshot} alt="电脑百宝箱的九个工具入口" data-en="Nine shortcuts in DeskSprig" width="1440" height="1016"/>
+      {tools.map(([zh,en],i) =>
+        <button type="button" class="hotspot" data-tool={i} aria-controls="tool-result" aria-label={zh} data-en={en}
+          style={'left:'+ [3.4,35,66.7][i%3] + '%;top:'+ [20.7,43.3,67.5][Math.floor(i/3)] + '%'}>
+        </button>
+      )}
+    </div>
+    <figcaption>
+      <span><Pair zh="实机截图，点击只查看说明" en="App screenshot · Preview only"/></span>
+      <button type="button" class="inspect" aria-haspopup="dialog"><Pair zh="放大查看" en="Enlarge image"/></button>
+    </figcaption>
+  </figure>
+</section>
+<dialog id="screenshot" aria-label="实机面板" data-en="App screenshot">
+  <button class="close" type="button" autofocus><Pair zh="关闭" en="Close"/></button>
+  <p class="pan"><Pair zh="左右滑动查看完整面板" en="Scroll sideways to see the full panel"/></p>
+  <div class="large" tabindex="0" role="region" aria-label="放大的面板" data-en="Enlarged panel"><img alt="电脑百宝箱 2.3" data-en="DeskSprig 2.3"/></div>
+</dialog>

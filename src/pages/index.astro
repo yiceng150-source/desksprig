@@ -1,0 +1,146 @@
+---
+import {readFileSync} from 'node:fs';
+import Hero from '../components/Hero2.astro';
+import Pair from '../components/Pair.astro';
+import Tools from '../components/Tools.astro';
+import Projects from '../components/Projects.astro';
+const file = path => readFileSync(path, 'utf8');
+const picture = (name, type='png') => 'data:image/'+type+';base64,'+readFileSync('src/assets/'+name+'.'+type).toString('base64');
+const logo = picture('boxicon');
+const font = 'data:font/woff2;base64,' + readFileSync('src/assets/dm-sans.woff2').toString('base64');
+const art = ':root{--projects:url(' + picture('projects','webp') + ');--landscape:url(' + picture('alpine','webp') + ')}';
+const typeface = '@font-face{font-family:"DM Sans";font-weight:100 1000;font-style:normal;font-display:swap;src:url(' + font + ') format("woff2")}';
+const tests = [
+  {icon:'mac', zh:'Mac 运行状态', en:'Mac performance', values:[['平稳','Stable'],['持续吃紧','Under load']]},
+  {icon:'web', zh:'普通网页', en:'Web browsing', values:[['顺畅','Fast'],['打开缓慢','Slow']]},
+  {icon:'ai', zh:'AI 连接', en:'AI connection', values:[['可连接','Reachable'],['连接超时','Timed out']]}
+];
+const reasons = [
+  ['Mac 持续吃紧','Mac under load'],
+  ['网页慢','Slow browsing'],
+  ['仅 AI 超时','AI timeout'],
+  ['多项异常','Mixed signals']
+];
+const faq = [
+  ['现在能试什么？','What can I try today?',
+   '可以点开九个入口查看用途，体验六件独立作品的模拟操作，也可以用排查助手。电脑百宝箱 2.3 需要 macOS 14 或更高版本和另外安装的配套工具，目前在本机测试，暂未开放下载。',
+   'DeskSprig 2.3 is a private test build for macOS 14 or later. Its nine shortcuts launch separately installed utilities. The six other projects run independently. Public downloads are not open yet.'],
+  ['网页知道我电脑现在的情况吗？','Can the page see how my Mac is running?',
+   '本页只处理示例和你手动选择的状态。文件快搜和语音防丢使用虚构内容，秒拍用示例画面。演示不会读取电脑文件、聊天、剪贴板、麦克风或摄像头。',
+   'These demos use sample files, simulated dictation, example images and your selections. They do not access your files, conversations, clipboard, camera or microphone.'],
+  ['网络检查时会发生什么？','What happens in a network check?',
+   '桌面工具会读取网络配置和应用流量，访问测速和 IP 查询服务。部分情况下会用近期对话开头在本机标注窗口。AI 专项测试可能向对应服务发送预设题目并消耗额度。',
+   'Desktop tools inspect network settings and app traffic, contact speed and IP services, and may use the opening lines of recent chats to label windows locally. Optional AI tests can send preset prompts and use credits.'],
+  ['轻负荷会把数据发给 AI 吗？','Does LightLoad send data to AI?',
+   '基础监测在本机完成。轻负荷 1.2 默认启用 Codex 联动，可在“自动处理范围”中关闭。持续异常时可能发送采样时间、异常原因和级别、传感器错误、资源指标、应用名、前后台状态、进程数量、内存变化和退出许可，使用当前账户额度。默认允许退出的应用名单为空。每次最多请求一个获准的后台应用正常退出。',
+   'Monitoring runs locally. LightLoad 1.2 enables Codex by default. Turn it off in the automation settings. Persistent issues may send sample times, severity, reasons, sensor errors, metrics, app names, foreground status, process counts, memory changes and quit permissions using account credits. The quit list starts empty. At most one approved background app can be asked to quit per incident.'],
+  ['轻负荷多久提醒一次？','How often does LightLoad notify me?',
+   '获得通知权限后，持续的同级风险通常至少间隔 15 分钟才会再次提醒，风险升级可以提前提醒。示例显示判断结果，实际收到通知还取决于通知权限和暂停设置。',
+   'Once notifications are allowed, a continuing issue at the same severity normally has a 15-minute cooldown. Escalations can notify sooner. The timeline shows risk states. Notification settings and pauses also affect delivery.'],
+  ['百宝箱需要哪些权限？','Which permissions do the tools use?',
+   '桌面工具的快捷键和窗口管理可能需要辅助功能、键盘监听与自动化权限。课堂录音需要麦克风，秒拍需要摄像头。语音防丢会申请麦克风权限，读取剪贴板里的文字，可在本机保存文字和录音。文件快搜会查找本机已保存的文件。上述权限只涉及相应桌面工具。',
+   'Desktop shortcuts and window management may require Accessibility, Input Monitoring and Automation. Recording needs a microphone and Quick Capture uses a camera. Voice Rescue requests microphone access, reads clipboard text and can keep local text and recordings. File Finder searches local files.'],
+  ['计划怎样用 Grok？','How would Grok help?',
+   '计划先用模拟案例对照测试。比如 Mac 很忙，AI 连接也超时，看看 Grok 能否解释为什么证据还不够，并提出一个能排除干扰的检查步骤。评估时会和本页的固定规则比较。Grok 接入仍在规划中。',
+   'We plan to compare Grok with the rules in this demo using simulated cases. When the Mac is busy and an AI connection times out, can Grok explain what remains uncertain and suggest one check that separates the two? This integration is planned.']
+];
+---
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>电脑百宝箱 · DeskSprig 的 Mac 工具集</title>
+  <meta name="description" content="电脑百宝箱把九个常用入口放在 Mac 菜单栏。一页试用语音防丢、三窗分屏、文件快搜、AI 专注、AI 秒拍和轻负荷。Explore DeskSprig and six independent Mac tools." />
+  <link rel="icon" href={logo} />
+  <style is:inline set:html={typeface + art + file('src/style.css')}></style>
+  <script is:inline>
+    const preferred = new URLSearchParams(location.search).get('lang');
+    if (preferred === 'en' || (!preferred && location.protocol !== 'file:' && !navigator.language.startsWith('zh'))) document.documentElement.lang = 'en';
+  </script>
+</head>
+<body>
+  <header class="masthead wrap" id="home">
+    <a class="brand" href="#home" lang="en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>DeskSprig</a>
+    <nav aria-label="导航" data-en="Navigation">
+      <a href="#tools"><Pair zh="百宝箱" en="Toolbox"/></a>
+      <a href="#projects"><Pair zh="独立作品" en="Projects"/></a>
+      <a href="#demo"><Pair zh="排查助手" en="Troubleshoot"/></a>
+      <a href="#faq"><Pair zh="常见问题" en="FAQ"/></a>
+    </nav>
+    <button type="button" class="language"><span class="globe" aria-hidden="true"></span><span class="to-en" lang="en">English</span><span class="to-zh" lang="zh-CN">中文</span></button>
+  </header>
+  <main>
+    <Hero id="intro">
+      <Fragment slot="title"><Pair zh="电脑百宝箱" en="DeskSprig"/></Fragment>
+      <Fragment slot="subtitle"><Pair zh="把九个常用工具收进 Mac 菜单栏。查卡顿、整理窗口、录下整堂课，都从这里开始。" en="Nine shortcuts in your Mac menu bar. Check slowdowns, tidy up windows and record classes from one place."/></Fragment>
+      <Fragment slot="actions">
+        <a class="primary" href="#tools"><span class="grid-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><Pair zh="打开百宝箱" en="Explore the toolbox"/></a>
+        <span class="compat"><Pair zh="macOS 14 及以上 · 内测中" en="macOS 14+ · Private beta"/></span>
+      </Fragment>
+      <Fragment slot="image">
+        <img class="hero-photo" src={picture('toolbox','webp')} alt="" width="1402" height="1122" fetchpriority="high" />
+      </Fragment>
+    </Hero>
+    <Projects />
+    <Tools screenshot={picture('panel_expanded')} />
+    <section class="diagnostics" id="demo">
+      <div class="wrap diag-layout">
+        <div class="diag-copy">
+          <h2><Pair zh="AI 回答慢，先查哪里？" en="Slow AI chat? Start here."/></h2>
+          <p><Pair zh="电脑忙、网页慢，还是只有 AI 一直在转圈？选出你看到的情况，排查助手会给出一个建议。网页只使用手动选择和内置规则。" en="Is your Mac busy, is the web slow, or is only the AI service timing out? Pick the symptoms and get a first check based on local rules."/></p>
+          <button id="next" type="button" class="primary" aria-controls="check"><Pair zh="按我的情况排查" en="Check my symptoms"/></button>
+        </div>
+        <div class="diag-ui">
+          <div class="panel" id="check">
+            <div class="bar"><i aria-hidden="true"></i><b><Pair zh="排查演示" en="Troubleshooting"/></b><small id="origin"></small></div>
+            <div class="readings">
+              {tests.map((item,index)=>
+                <label class="row">
+                  <img src={picture(item.icon)} width="44" height="44" alt=""/>
+                  <span class="label"><Pair zh={item.zh} en={item.en}/></span>
+                  <span class="choice"><select id={item.icon}>
+                    {[...item.values,['还没查','Unknown']].map(([zh,en],i)=><option value={i} data-zh={zh} data-en={en} selected={i===(index===2?1:0)}>{zh}</option>)}
+                  </select></span>
+                </label>
+              )}
+              <p id="manual-hint" hidden><Pair zh="其余项目先留在“还没查”，有结果再选。" en="Leave untested items as Unknown until you check them."/></p>
+              <div class="tip">
+                <div aria-live="polite" aria-atomic="true">
+                  <h2 id="conclusion"></h2>
+                  <p id="advice"></p>
+                </div>
+                <div class="follow" role="group" aria-labelledby="ask-again">
+                  <span id="ask-again"><Pair zh="试过后" en="After checking"/></span>
+                  <button type="button" data-answer="better"><Pair zh="好转了" en="Better"/></button>
+                  <button type="button" data-answer="same"><Pair zh="还是慢" en="Still slow"/></button>
+                </div>
+                <p id="review" aria-live="polite" hidden></p>
+              </div>
+            </div>
+          </div>
+          <div class="modes" role="group" aria-label="选择示例" data-en="Sample cases">
+            {reasons.map(([zh,en]) => <button type="button"><Pair zh={zh} en={en}/></button>)}
+          </div>
+        </div>
+      </div>
+    </section>
+  <section id="faq" class="wrap questions">
+    <h2><Pair zh="常见问题" en="Questions"/></h2>
+    <div>{faq.map(([zh,en,body,english]) => <details>
+      <summary><Pair zh={zh} en={en}/></summary><p><Pair zh={body} en={english}/></p>
+    </details>)}</div>
+  </section>
+  </main>
+  <footer class="wrap">
+    <a class="brand" href="#home" lang="en"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>DeskSprig</a>
+    <a href="#home"><Pair zh="返回顶部" en="Back to top"/></a>
+  </footer>
+  <script is:inline set:html={file('src/demo.js')}></script>
+  <script is:inline set:html={file('src/projects.js')}></script>
+  <script is:inline type="text/plain" id="astrowind-license" set:html={file('LICENSE-AstroWind.txt')}></script>
+  <script is:inline type="text/plain" id="font-license" set:html={file('src/assets/OFL-DM-Sans.txt')}></script>
+</body>
+</html>

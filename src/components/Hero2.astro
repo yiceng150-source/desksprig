@@ -1,0 +1,20 @@
+---
+// Adapted from AstroWind Hero2, MIT © 2023 onWidget.
+const {
+  title = await Astro.slots.render('title'),
+  subtitle = await Astro.slots.render('subtitle'),
+  actions = await Astro.slots.render('actions'),
+  content = await Astro.slots.render('content'),
+  image = await Astro.slots.render('image'),
+  id,
+} = Astro.props;
+---
+<section class="hero wrap" id={id}>
+  <div class="intro">
+    {title && <h1 set:html={title} />}
+    {subtitle && <p class="subtitle" set:html={subtitle} />}
+    {actions && <div class="actions" set:html={actions} />}
+    {content && <Fragment set:html={content} />}
+  </div>
+  {image && <div class="sample" set:html={image} />}
+</section>
